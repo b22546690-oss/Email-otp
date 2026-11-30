@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Secure email OTP API powered by Supabase Auth.">
+  <title>Email OTP API</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#0b1020;color:#edf2ff;font:16px/1.6 system-ui,sans-serif}
+    main{max-width:850px;margin:8vh auto;padding:28px} .tag{color:#8ee6c2;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+    h1{font-size:clamp(38px,7vw,64px);line-height:1.05;margin:14px 0}p{color:#b8c3d9}
+    .panel{background:#141d33;border:1px solid #293752;border-radius:16px;padding:22px;margin:24px 0}
+    code{background:#080e1d;padding:3px 7px;border-radius:6px;color:#9fe8d0;overflow-wrap:anywhere}
+    a{color:#8ee6c2}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1d;padding:16px;border-radius:10px;color:#dce7ff}
+    .pill{display:inline-block;border:1px solid #315d54;border-radius:30px;padding:5px 12px;color:#8ee6c2}
+  </style>
+</head>
+<body><main>
+  <div class="tag">Supabase-powered developer API</div>
+  <h1>Email OTP.<br>Simple. Secure.</h1>
+  <p>Send and verify six-digit email codes from PHP, Node.js, Laravel, or any server-side application.</p>
+  <span class="pill">API is live</span>
+  <section class="panel">
+    <h2>API endpoint</h2>
+    <pre>POST https://xqdbuzbvwdurhcylpceg.supabase.co/functions/v1/email-otp</pre>
+    <p>Authenticate each request with your private <code>x-api-key</code> header.</p>
+  </section>
+  <section class="panel">
+    <h2>Send an OTP</h2>
+    <pre>{"action":"send","email":"user@example.com"}</pre>
+    <h2>Verify an OTP</h2>
+    <pre>{"action":"verify","email":"user@example.com","otp":"123456"}</pre>
+  </section>
+  <p>Read the <a href="https://github.com/b22546690-oss/Email-otp">GitHub README</a> for PHP examples, setup, SMTP configuration, and security notes.</p>
+</main></body></html>
