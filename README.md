@@ -58,7 +58,7 @@ See [examples/node](examples/node).
 ## Security
 
 - API keys are stored as SHA-256 hashes in `public.email_otp_api_keys`; the raw key is not stored in the database.
-- API key lookup uses the Edge Function's server-side service-role credential, which is never returned to clients.
+- A narrowly scoped `SECURITY DEFINER` database function validates the hash; the raw key is never exposed to the database.
 - The public API function checks the API key before sending or verifying OTP.
 - Do not commit secrets or put them in frontend code.
 - Supabase Auth handles OTP expiry, one-time verification, and Auth rate limits.
