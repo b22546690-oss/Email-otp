@@ -3,33 +3,110 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Secure email OTP API powered by Supabase Auth.">
-  <title>Email OTP API</title>
+  <meta name="description" content="Test the Supabase-powered Email OTP API.">
+  <title>Email OTP API — Live Test</title>
   <style>
     *{box-sizing:border-box}body{margin:0;background:#0b1020;color:#edf2ff;font:16px/1.6 system-ui,sans-serif}
-    main{max-width:850px;margin:8vh auto;padding:28px} .tag{color:#8ee6c2;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
-    h1{font-size:clamp(38px,7vw,64px);line-height:1.05;margin:14px 0}p{color:#b8c3d9}
-    .panel{background:#141d33;border:1px solid #293752;border-radius:16px;padding:22px;margin:24px 0}
+    main{max-width:850px;margin:5vh auto;padding:24px}.tag{color:#8ee6c2;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+    h1{font-size:clamp(38px,7vw,60px);line-height:1.05;margin:14px 0}p{color:#b8c3d9}
+    .panel{background:#141d33;border:1px solid #293752;border-radius:16px;padding:22px;margin:22px 0}
     code{background:#080e1d;padding:3px 7px;border-radius:6px;color:#9fe8d0;overflow-wrap:anywhere}
     a{color:#8ee6c2}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1d;padding:16px;border-radius:10px;color:#dce7ff}
     .pill{display:inline-block;border:1px solid #315d54;border-radius:30px;padding:5px 12px;color:#8ee6c2}
+    label{display:block;margin:14px 0 6px;color:#dce7ff;font-weight:600}
+    input{width:100%;padding:14px;border-radius:10px;border:1px solid #42516e;background:#080e1d;color:#fff;font:inherit;outline:none}
+    input:focus{border-color:#8ee6c2}button{margin-top:14px;padding:13px 18px;border:0;border-radius:10px;background:#8ee6c2;color:#07150f;font-weight:800;font:inherit;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}.secondary{background:#283752;color:#edf2ff;margin-left:8px}
+    #status{margin-top:16px;padding:12px;border-radius:10px;display:none;overflow-wrap:anywhere}
+    #status.ok{display:block;background:#12372e;color:#a9f3d9}#status.bad{display:block;background:#40212a;color:#ffc1c9}
+    .muted{font-size:13px;color:#8e9bb3}.hidden{display:none}
+    @media(max-width:600px){main{padding:18px}.panel{padding:17px}.secondary{margin-left:0}}
   </style>
 </head>
 <body><main>
   <div class="tag">Supabase-powered developer API</div>
   <h1>Email OTP.<br>Simple. Secure.</h1>
   <p>Send and verify six-digit email codes from PHP, Node.js, Laravel, or any server-side application.</p>
-  <span class="pill">API is live</span>
+  <span class="pill">API endpoint is live</span>
+
+  <section class="panel" id="demo">
+    <h2>Try the Email OTP demo</h2>
+    <p>Enter an email address, receive a six-digit code, then verify it here. A successful verification confirms the email in Supabase Auth.</p>
+    <form id="sendForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+      <button id="sendBtn" type="submit">Send OTP</button>
+    </form>
+    <form id="verifyForm" class="hidden">
+      <label for="otp">6-digit verification code</label>
+      <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required>
+      <button id="verifyBtn" type="submit">Verify OTP</button>
+      <button id="changeBtn" class="secondary" type="button">Change email</button>
+    </form>
+    <div id="status" role="status" aria-live="polite"></div>
+    <p class="muted">Demo only: this page does not expose your private API key or store login tokens in the browser. Please use an email address you can access.</p>
+  </section>
+
   <section class="panel">
     <h2>API endpoint</h2>
     <pre>POST https://xqdbuzbvwdurhcylpceg.supabase.co/functions/v1/email-otp</pre>
-    <p>Authenticate each request with your private <code>x-api-key</code> header.</p>
+    <p>Authenticate server-to-server requests with your private <code>x-api-key</code> header. Never put this key in frontend JavaScript.</p>
+    <h2>Send an OTP</h2><pre>{"action":"send","email":"user@example.com"}</pre>
+    <h2>Verify an OTP</h2><pre>{"action":"verify","email":"user@example.com","otp":"123456"}</pre>
   </section>
-  <section class="panel">
-    <h2>Send an OTP</h2>
-    <pre>{"action":"send","email":"user@example.com"}</pre>
-    <h2>Verify an OTP</h2>
-    <pre>{"action":"verify","email":"user@example.com","otp":"123456"}</pre>
-  </section>
-  <p>Read the <a href="https://github.com/b22546690-oss/Email-otp">GitHub README</a> for PHP examples, setup, SMTP configuration, and security notes.</p>
-</main></body></html>
+  <p>Read the <a href="https://github.com/b22546690-oss/Email-otp">GitHub README</a> for integration examples and setup notes.</p>
+</main>
+<script>
+const sendForm = document.getElementById("sendForm");
+const verifyForm = document.getElementById("verifyForm");
+const emailInput = document.getElementById("email");
+const otpInput = document.getElementById("otp");
+const statusBox = document.getElementById("status");
+const sendBtn = document.getElementById("sendBtn");
+const verifyBtn = document.getElementById("verifyBtn");
+function showStatus(message, ok) {
+  statusBox.textContent = message;
+  statusBox.className = ok ? "ok" : "bad";
+}
+async function callOtp(payload) {
+  const response = await fetch("/api/otp", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.error || "Request failed. Please try again.");
+  return data;
+}
+sendForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  sendBtn.disabled = true;
+  showStatus("Sending OTP…", true);
+  try {
+    await callOtp({ action: "send", email: emailInput.value });
+    sendForm.classList.add("hidden");
+    verifyForm.classList.remove("hidden");
+    showStatus("OTP sent. Check your inbox and spam folder.", true);
+    otpInput.focus();
+  } catch (error) { showStatus(error.message, false); }
+  finally { sendBtn.disabled = false; }
+});
+verifyForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  verifyBtn.disabled = true;
+  showStatus("Verifying code…", true);
+  try {
+    const result = await callOtp({ action: "verify", email: emailInput.value, otp: otpInput.value });
+    verifyForm.classList.add("hidden");
+    showStatus("Email verified successfully! Supabase Auth has confirmed this email address.", true);
+  } catch (error) { showStatus(error.message, false); }
+  finally { verifyBtn.disabled = false; }
+});
+document.getElementById("changeBtn").addEventListener("click", () => {
+  verifyForm.classList.add("hidden");
+  sendForm.classList.remove("hidden");
+  otpInput.value = "";
+  showStatus("Enter an email address to request a new OTP.", true);
+});
+</script>
+</body></html>
